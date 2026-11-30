@@ -12,12 +12,12 @@ Repositori ini digunakan sebagai portofolio dokumentasi progres perkuliahan Pemr
 
 ## Daftar Progres Mingguan
 - [x] **Week 01:** [Mobile Development Ecosystem & Flutter Refresh](01-week-1-mobile-development-ecosystem-flutter-refresh/)
-- [ ] **Week 02:** Declarative UI & Responsive Design
-- [ ] **Week 03:** Navigation & State Management
-- [ ] **Week 04:** Networking & REST API
-- [ ] **Week 05:** Local Storage (Offline First)
-- [ ] **Week 06:** Authentication & Security FCM
-- [ ] **Week 07:** Clean Architecture
-- [ ] **Week 08:** Mid-Project Review
-- [ ] **Week 09:** AI-Assisted Development
+- [x] **Week 02:** Declarative UI & Responsive Design
+- [x] **Week 03:** Navigation & State Management
+- [x] **Week 04:** Networking & REST API
+- [x] **Week 05:** Local Storage (Offline First)
+- [x] **Week 06:** Authentication & Security FCM
+- [x] **Week 07:** Clean Architecture
+- [x] **Week 08:** Mid-Project Review
+- [x] **Week 09:** AI-Assisted Development
 - [ ] **Week 10:** AI Feature Integration
