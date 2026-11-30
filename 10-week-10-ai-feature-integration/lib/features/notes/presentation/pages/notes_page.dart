@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../pages/settings_page.dart';
 import '../providers/notes_providers.dart';
+import '../../chat_screen.dart';
 
 class NotesPage extends ConsumerWidget {
   const NotesPage({super.key});
@@ -14,8 +15,18 @@ class NotesPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Offline Notes'),
+        title: const Text('Offline Notes + AI'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.auto_awesome),
+            tooltip: 'Asisten AI',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ChatScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Pengaturan',
@@ -100,19 +111,38 @@ class NotesPage extends ConsumerWidget {
                     return ListTile(
                       title: Text(note.title),
                       subtitle: Text(note.body),
-                      trailing: note.dirty
-                          ? const Chip(
-                              label: Text(
-                                'Belum sync',
-                                style: TextStyle(fontSize: 10),
-                              ),
-                              backgroundColor: Colors.amberAccent,
-                            )
-                          : const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                              size: 20,
-                            ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.auto_awesome, size: 20, color: Colors.blueAccent),
+                            tooltip: 'Tanya AI tentang catatan ini',
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ChatScreen(
+                                    initialNoteContext: '${note.title}: ${note.body}',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          note.dirty
+                              ? const Chip(
+                                  label: Text(
+                                    'Belum sync',
+                                    style: TextStyle(fontSize: 10),
+                                  ),
+                                  backgroundColor: Colors.amberAccent,
+                                )
+                              : const Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: 20,
+                                ),
+                        ],
+                      ),
                       onLongPress: () async {
                         if (note.id != null) {
                           await ref
