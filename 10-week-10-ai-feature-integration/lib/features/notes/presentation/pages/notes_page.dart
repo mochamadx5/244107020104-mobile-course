@@ -2,7 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../pages/settings_page.dart';
 import '../providers/notes_providers.dart';
-import '../../chat_screen.dart';
+import '../../../chat_screen.dart';
 
 class NotesPage extends ConsumerWidget {
   const NotesPage({super.key});

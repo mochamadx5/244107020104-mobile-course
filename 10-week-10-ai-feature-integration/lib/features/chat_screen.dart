@@ -1,7 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../ai/ai_provider.dart';
-import '../ai/ai_service.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String? initialNoteContext;
@@ -41,47 +40,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Pengaturan Gemini API Key'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Kunci disimpan terenkripsi di perangkat (Secure Storage) dan tidak pernah di-hardcode.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: keyController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Google AI Studio API Key',
-                border: OutlineInputBorder(),
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Text('Pengaturan Gemini API Key'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Kunci disimpan terenkripsi di perangkat (Secure Storage) dan tidak pernah di-hardcode.',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: keyController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Google AI Studio API Key',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                if (keyController.text.isNotEmpty) {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final navigator = Navigator.of(ctx);
+                  await aiService.saveApiKey(keyController.text);
+                  if (mounted) {
+                    navigator.pop();
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('API Key berhasil disimpan!')),
+                    );
+                  }
+                }
+              },
+              child: const Text('Simpan'),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (keyController.text.isNotEmpty) {
-                await aiService.saveApiKey(keyController.text);
-                if (mounted) {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('API Key berhasil disimpan!')),
-                  );
-                }
-              }
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
