@@ -6,8 +6,11 @@ class AiService {
   final FlutterSecureStorage _storage;
   final http.Client _client;
 
-  static const String _baseUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
+  static const List<String> _models = [
+    'gemini-4-hydrogen',
+    'gemini-3.5-flash-lite',
+    'gemini-4-neon',
+  ];
 
   AiService({FlutterSecureStorage? storage, http.Client? client})
       : _storage = storage ?? const FlutterSecureStorage(),
@@ -33,8 +36,6 @@ class AiService {
       throw Exception('API key belum disetel. Masukkan API key pada menu AI.');
     }
 
-    final uri = Uri.parse(_baseUrl);
-
     final systemPrompt =
         'Kamu adalah asisten pintar untuk aplikasi Offline Notes. '
         'Bantu pengguna merangkum ide atau menjawab pertanyaan dengan ramah, '
@@ -57,35 +58,51 @@ class AiService {
       }
     });
 
-    final response = await _client.post(
-      uri,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: requestBody,
-    );
+    String lastDetail = 'Server sibuk';
 
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> data = jsonDecode(response.body);
-      final candidates = data['candidates'] as List?;
-      if (candidates != null && candidates.isNotEmpty) {
-        final content = candidates[0]['content'];
-        final parts = content['parts'] as List?;
-        if (parts != null && parts.isNotEmpty) {
-          return parts[0]['text'] as String;
+    for (final model in _models) {
+      final uri = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+      );
+
+      final response = await _client.post(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: requestBody,
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        final candidates = data['candidates'] as List?;
+        if (candidates != null && candidates.isNotEmpty) {
+          final content = candidates[0]['content'];
+          final parts = content['parts'] as List?;
+          if (parts != null && parts.isNotEmpty) {
+            return parts[0]['text'] as String;
+          }
         }
+        return 'AI memberikan respons kosong.';
       }
-      return 'AI memberikan respons kosong.';
-    } else {
-      String detail = 'Status code ${response.statusCode}';
+
+      lastDetail = 'Status code ${response.statusCode}';
       try {
         final err = jsonDecode(response.body);
         if (err['error'] != null && err['error']['message'] != null) {
-          detail = '${response.statusCode}: ${err['error']['message']}';
+          lastDetail = '${response.statusCode}: ${err['error']['message']}';
         }
       } catch (_) {}
-      throw Exception('Gagal memanggil AI API ($detail)');
+
+      // Jika 503 (high demand) atau 404, lanjut ke model cadangan berikutnya
+      if (response.statusCode == 503 || response.statusCode == 404) {
+        continue;
+      }
+
+      throw Exception('Gagal memanggil AI API ($lastDetail)');
     }
+
+    throw Exception('Gagal memanggil AI API ($lastDetail)');
   }
 }
