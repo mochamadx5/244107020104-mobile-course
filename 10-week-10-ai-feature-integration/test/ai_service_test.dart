@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:week5_offline_notes/ai/ai_provider.dart';
 import 'package:week5_offline_notes/ai/ai_service.dart';
@@ -43,3 +43,4 @@ void main() {
     });
   });
 }
+

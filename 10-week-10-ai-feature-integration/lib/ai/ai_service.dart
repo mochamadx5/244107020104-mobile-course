@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -6,7 +6,6 @@ class AiService {
   final FlutterSecureStorage _storage;
   final http.Client _client;
 
-  // Endpoint default Google Gemini API
   static const String _baseUrl =
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
 
@@ -14,31 +13,28 @@ class AiService {
       : _storage = storage ?? const FlutterSecureStorage(),
         _client = client ?? http.Client();
 
-  /// Mengambil API Key dari penyimpanan terenkripsi
   Future<String?> getApiKey() async {
     return await _storage.read(key: 'ai_api_key');
   }
 
-  /// Menyimpan API Key ke secure storage
-  Future<void> saveApiKey(String key) async {
-    await _storage.write(key: 'ai_api_key', value: key.trim());
+  Future<String> saveApiKey(String key) async {
+    final cleanKey = key.trim();
+    await _storage.write(key: 'ai_api_key', value: cleanKey);
+    return cleanKey;
   }
 
-  /// Menghapus API Key
   Future<void> deleteApiKey() async {
     await _storage.delete(key: 'ai_api_key');
   }
 
-  /// Mengirim pertanyaan ke Gemini API dengan System Prompt bawaan
   Future<String> ask(String question, {String? contextData}) async {
     final apiKey = await getApiKey();
     if (apiKey == null || apiKey.isEmpty) {
       throw Exception('API key belum disetel. Masukkan API key pada menu AI.');
     }
 
-    final uri = Uri.parse('$_baseUrl?key=$apiKey');
+    final uri = Uri.parse(_baseUrl);
 
-    // Desain prompt aman: System prompt + Konteks catatan + Pertanyaan pengguna
     final systemPrompt =
         'Kamu adalah asisten pintar untuk aplikasi Offline Notes. '
         'Bantu pengguna merangkum ide atau menjawab pertanyaan dengan ramah, '
@@ -63,7 +59,10 @@ class AiService {
 
     final response = await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: requestBody,
     );
 
@@ -78,12 +77,15 @@ class AiService {
         }
       }
       return 'AI memberikan respons kosong.';
-    } else if (response.statusCode == 400 || response.statusCode == 403) {
-      throw Exception('API Key tidak valid atau kuota terlampaui (Error ${response.statusCode}).');
     } else {
-      throw Exception('Gagal memanggil AI API: Status code ${response.statusCode}');
+      String detail = 'Status code ${response.statusCode}';
+      try {
+        final err = jsonDecode(response.body);
+        if (err['error'] != null && err['error']['message'] != null) {
+          detail = '${response.statusCode}: ${err['error']['message']}';
+        }
+      } catch (_) {}
+      throw Exception('Gagal memanggil AI API ($detail)');
     }
   }
 }
-
-
