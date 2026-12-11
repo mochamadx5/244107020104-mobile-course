@@ -19,17 +19,13 @@ Aplikasi **Offline Notes** diperluas dengan fitur **AI Notes Assistant** yang te
 
 ## 2. Dokumentasi Pengujian (Screenshots)
 
-### 2.1 Halaman Catatan dengan Tombol AI Assistant
-![Notes with AI Button](screenshot/01_notes_with_ai_button.png)
+| 1. Halaman Catatan + Tombol AI | 2. Dialog Pengaturan API Key |
+| :---: | :---: |
+| <img src="screenshot/01_notes_with_ai_button.png" width="240" alt="Notes with AI Button" /> | <img src="screenshot/02_api_key_dialog.png" width="240" alt="API Key Dialog" /> |
 
-### 2.2 Dialog Pengaturan Gemini API Key (Secure Storage)
-![API Key Dialog](screenshot/02_api_key_dialog.png)
-
-### 2.3 Respons Berhasil AI Notes Assistant
-![Chat Assistant Response](screenshot/03_chat_assistant_response.png)
-
-### 2.4 Penanganan Error / Fallback Jaringan & API
-![Fallback Error Handling](screenshot/04_fallback_error_handling.png)
+| 3. Respons Berhasil AI Assistant | 4. Penanganan Error / Fallback |
+| :---: | :---: |
+| <img src="screenshot/03_chat_assistant_response.png" width="240" alt="Chat Assistant Response" /> | <img src="screenshot/04_fallback_error_handling.png" width="240" alt="Fallback Error Handling" /> |
 
 ---
 
