@@ -8,7 +8,7 @@ class AiService {
 
   // Endpoint default Google Gemini API
   static const String _baseUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
 
   AiService({FlutterSecureStorage? storage, http.Client? client})
       : _storage = storage ?? const FlutterSecureStorage(),
@@ -57,7 +57,6 @@ class AiService {
         }
       ],
       'generationConfig': {
-        'temperature': 0.7,
         'maxOutputTokens': 500,
       }
     });
@@ -86,4 +85,5 @@ class AiService {
     }
   }
 }
+
 
