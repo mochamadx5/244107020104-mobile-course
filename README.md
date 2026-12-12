@@ -12,12 +12,13 @@ Repositori ini digunakan sebagai portofolio dokumentasi progres perkuliahan Pemr
 
 ## Daftar Progres Mingguan
 - [x] **Week 01:** [Mobile Development Ecosystem & Flutter Refresh](01-week-1-mobile-development-ecosystem-flutter-refresh/)
-- [x] **Week 02:** Declarative UI & Responsive Design
-- [x] **Week 03:** Navigation & State Management
-- [x] **Week 04:** Networking & REST API
-- [x] **Week 05:** Local Storage (Offline First)
-- [x] **Week 06:** Authentication & Security FCM
-- [x] **Week 07:** Clean Architecture
-- [x] **Week 08:** Mid-Project Review
-- [x] **Week 09:** AI-Assisted Development
-- [ ] **Week 10:** AI Feature Integration
+- [x] **Week 02:** [Declarative UI & Responsive Design](02-week-2-declarative-ui-responsive-design/)
+- [x] **Week 03:** [Navigation & State Management](03-week-3-navigation-state-management/)
+- [x] **Week 04:** [Networking & REST API](04-week-4-networking-rest-api/)
+- [x] **Week 05:** [Local Storage (Offline First)](05-week-5-local-storage-offline-first/)
+- [x] **Week 06:** [Authentication & Security FCM](06-week-6-auth-and-messaging/)
+- [x] **Week 07:** [Clean Architecture](07-week-7-clean-architecture/)
+- [x] **Week 08:** [Mid-Project Review](08-week-8-mid-project-review/)
+- [x] **Week 09:** [AI-Assisted Development](09-week-9-ai-assisted-development/)
+- [x] **Week 10:** [AI Feature Integration](10-week-10-ai-feature-integration/)
+- [x] **Week 11:** [Performance & Memory Optimization](11-week-11-performance-optimization/)
