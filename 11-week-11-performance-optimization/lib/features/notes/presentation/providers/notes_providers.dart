@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../data/local/db.dart';
 import '../../data/repositories/note_repository_impl.dart';
 import '../../domain/entities/note.dart';
@@ -32,12 +32,11 @@ final notesProvider = FutureProvider<List<Note>>((ref) async {
   return result.notes;
 });
 
-final dirtyCountProvider = FutureProvider<int>((ref) async {
-  final result = await ref.watch(noteRepositoryProvider).countDirty();
-  if (result.failure != null) {
-    throw Exception(result.failure!.message);
-  }
-  return result.count;
+final dirtyCountProvider = Provider<AsyncValue<int>>((ref) {
+  final notesAsync = ref.watch(notesProvider);
+  return notesAsync.whenData(
+    (notes) => notes.where((note) => note.dirty).length,
+  );
 });
 
 class SearchQueryNotifier extends Notifier<String> {
@@ -51,8 +50,8 @@ class SearchQueryNotifier extends Notifier<String> {
 final searchQueryProvider =
     NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
 
-final filteredNotesProvider = FutureProvider<List<Note>>((ref) async {
-  final notes = await ref.watch(notesProvider.future);
+final filteredNotesProvider = Provider<AsyncValue<List<Note>>>((ref) {
+  final notesAsync = ref.watch(notesProvider);
   final query = ref.watch(searchQueryProvider);
-  return filterNotesByTitle(notes, query);
+  return notesAsync.whenData((notes) => filterNotesByTitle(notes, query));
 });

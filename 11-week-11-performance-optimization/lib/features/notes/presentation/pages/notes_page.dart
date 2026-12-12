@@ -1,18 +1,15 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../pages/settings_page.dart';
-import '../providers/notes_providers.dart';
 import '../../../chat_screen.dart';
+import '../../domain/entities/note.dart';
+import '../providers/notes_providers.dart';
 
 class NotesPage extends ConsumerWidget {
   const NotesPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filteredAsync = ref.watch(filteredNotesProvider);
-    final dirtyAsync = ref.watch(dirtyCountProvider);
-    final query = ref.watch(searchQueryProvider);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Offline Notes + AI'),
@@ -37,38 +34,21 @@ class NotesPage extends ConsumerWidget {
               );
             },
           ),
-          Center(
-            child: dirtyAsync.when(
-              data: (count) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                margin: const EdgeInsets.only(right: 8),
-                decoration: BoxDecoration(
-                  color: count > 0 ? Colors.orange : Colors.green,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Dirty: $count',
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
-                ),
-              ),
-              loading: () => const SizedBox.shrink(),
-              error: (_, _) => const SizedBox.shrink(),
-            ),
-          ),
+          const Center(child: _DirtyBadge()),
           IconButton(
             icon: const Icon(Icons.sync),
             tooltip: 'Sync Notes',
             onPressed: () async {
-              ScaffoldMessenger.of(context).showSnackBar(
+              final messenger = ScaffoldMessenger.of(context);
+              messenger.showSnackBar(
                 const SnackBar(content: Text('Menyinkronkan data...')),
               );
               final syncResult = await ref.read(syncNotesProvider).call();
               ref.invalidate(notesProvider);
-              ref.invalidate(dirtyCountProvider);
               if (context.mounted) {
                 final message = syncResult.failure?.message ??
                     '${syncResult.syncedCount} catatan berhasil disinkronkan!';
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(content: Text(message)),
                 );
               }
@@ -76,144 +56,231 @@ class NotesPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: Column(
+      body: const Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              key: const Key('search_field'),
-              decoration: const InputDecoration(
-                hintText: 'Cari berdasarkan judul',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: ref.read(searchQueryProvider.notifier).setQuery,
-            ),
-          ),
-          Expanded(
-            child: filteredAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error: $err')),
-              data: (notes) {
-                if (notes.isEmpty) {
-                  return Center(
-                    child: Text(
-                      query.trim().isEmpty
-                          ? 'Belum ada catatan.'
-                          : 'Catatan tidak ditemukan',
-                    ),
-                  );
-                }
-                return ListView.builder(
-                  itemCount: notes.length,
-                  itemBuilder: (context, index) {
-                    final note = notes[index];
-                    return ListTile(
-                      title: Text(note.title),
-                      subtitle: Text(note.body),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.auto_awesome, size: 20, color: Colors.blueAccent),
-                            tooltip: 'Tanya AI tentang catatan ini',
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ChatScreen(
-                                    initialNoteContext: '${note.title}: ${note.body}',
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          note.dirty
-                              ? const Chip(
-                                  label: Text(
-                                    'Belum sync',
-                                    style: TextStyle(fontSize: 10),
-                                  ),
-                                  backgroundColor: Colors.amberAccent,
-                                )
-                              : const Icon(
-                                  Icons.check_circle,
-                                  color: Colors.green,
-                                  size: 20,
-                                ),
-                        ],
-                      ),
-                      onLongPress: () async {
-                        if (note.id != null) {
-                          await ref
-                              .read(noteRepositoryProvider)
-                              .deleteNote(note.id!);
-                          ref.invalidate(notesProvider);
-                          ref.invalidate(dirtyCountProvider);
-                        }
-                      },
-                    );
-                  },
-                );
-              },
-            ),
-          ),
+          _NotesSearchField(),
+          Expanded(child: _NotesListSection()),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
-        onPressed: () => _showAddDialog(context, ref),
+        onPressed: () => _showAddDialog(context),
       ),
     );
   }
 
-  void _showAddDialog(BuildContext context, WidgetRef ref) {
-    final titleController = TextEditingController();
-    final bodyController = TextEditingController();
-    showDialog(
+  void _showAddDialog(BuildContext context) {
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Tambah Catatan'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'Judul'),
-            ),
-            TextField(
-              controller: bodyController,
-              decoration: const InputDecoration(labelText: 'Isi'),
-            ),
-          ],
+      builder: (_) => const _AddNoteDialog(),
+    );
+  }
+}
+
+class _DirtyBadge extends ConsumerWidget {
+  const _DirtyBadge();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dirtyAsync = ref.watch(dirtyCountProvider);
+    return dirtyAsync.when(
+      data: (count) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        margin: const EdgeInsets.only(right: 8),
+        decoration: BoxDecoration(
+          color: count > 0 ? Colors.orange : Colors.green,
+          borderRadius: BorderRadius.circular(12),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (titleController.text.isNotEmpty) {
-                final result = await ref.read(addNoteProvider).call(
-                      title: titleController.text,
-                      body: bodyController.text,
-                    );
-                if (result.failure != null && ctx.mounted) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(result.failure!.message)),
-                  );
-                } else {
-                  ref.invalidate(notesProvider);
-                  ref.invalidate(dirtyCountProvider);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                }
-              }
+        child: Text(
+          'Dirty: $count',
+          style: const TextStyle(color: Colors.white, fontSize: 12),
+        ),
+      ),
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _NotesSearchField extends ConsumerWidget {
+  const _NotesSearchField();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: TextField(
+        key: const Key('search_field'),
+        decoration: const InputDecoration(
+          hintText: 'Cari berdasarkan judul',
+          prefixIcon: Icon(Icons.search),
+          border: OutlineInputBorder(),
+        ),
+        onChanged: ref.read(searchQueryProvider.notifier).setQuery,
+      ),
+    );
+  }
+}
+
+class _NotesListSection extends ConsumerWidget {
+  const _NotesListSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filteredAsync = ref.watch(filteredNotesProvider);
+    final isQueryEmpty = ref.watch(
+      searchQueryProvider.select((q) => q.trim().isEmpty),
+    );
+
+    return filteredAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, _) => Center(child: Text('Error: $err')),
+      data: (notes) {
+        if (notes.isEmpty) {
+          return Center(
+            child: Text(
+              isQueryEmpty
+                  ? 'Belum ada catatan.'
+                  : 'Catatan tidak ditemukan',
+            ),
+          );
+        }
+        return ListView.builder(
+          itemCount: notes.length,
+          itemBuilder: (context, index) {
+            final note = notes[index];
+            return RepaintBoundary(
+              key: ValueKey(note.id ?? '${note.title}_$index'),
+              child: _NoteItemTile(note: note),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _NoteItemTile extends ConsumerWidget {
+  const _NoteItemTile({required this.note});
+
+  final Note note;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ListTile(
+      title: Text(note.title),
+      subtitle: Text(note.body),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.auto_awesome,
+              size: 20,
+              color: Colors.blueAccent,
+            ),
+            tooltip: 'Tanya AI tentang catatan ini',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ChatScreen(
+                    initialNoteContext: '${note.title}: ${note.body}',
+                  ),
+                ),
+              );
             },
-            child: const Text('Simpan'),
+          ),
+          note.dirty
+              ? const Chip(
+                  label: Text(
+                    'Belum sync',
+                    style: TextStyle(fontSize: 10),
+                  ),
+                  backgroundColor: Colors.amberAccent,
+                )
+              : const Icon(
+                  Icons.check_circle,
+                  color: Colors.green,
+                  size: 20,
+                ),
+        ],
+      ),
+      onLongPress: () async {
+        final noteId = note.id;
+        if (noteId != null) {
+          await ref.read(noteRepositoryProvider).deleteNote(noteId);
+          ref.invalidate(notesProvider);
+        }
+      },
+    );
+  }
+}
+
+class _AddNoteDialog extends ConsumerStatefulWidget {
+  const _AddNoteDialog();
+
+  @override
+  ConsumerState<_AddNoteDialog> createState() => _AddNoteDialogState();
+}
+
+class _AddNoteDialogState extends ConsumerState<_AddNoteDialog> {
+  final _titleController = TextEditingController();
+  final _bodyController = TextEditingController();
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _bodyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveNote() async {
+    if (_titleController.text.isEmpty) return;
+
+    final result = await ref.read(addNoteProvider).call(
+          title: _titleController.text,
+          body: _bodyController.text,
+        );
+    if (!mounted) return;
+
+    if (result.failure != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.failure!.message)),
+      );
+    } else {
+      ref.invalidate(notesProvider);
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Tambah Catatan'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _titleController,
+            decoration: const InputDecoration(labelText: 'Judul'),
+          ),
+          TextField(
+            controller: _bodyController,
+            decoration: const InputDecoration(labelText: 'Isi'),
           ),
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: _saveNote,
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }

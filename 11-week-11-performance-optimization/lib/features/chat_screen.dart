@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../ai/ai_provider.dart';
 
@@ -35,61 +35,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showApiKeyDialog() {
-    final keyController = TextEditingController();
-    final aiService = ref.read(aiServiceProvider);
-
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: const Text('Pengaturan Gemini API Key'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Kunci disimpan terenkripsi di perangkat (Secure Storage) dan tidak pernah di-hardcode.',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: keyController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Google AI Studio API Key',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                if (keyController.text.isNotEmpty) {
-                  final messenger = ScaffoldMessenger.of(context);
-                  final navigator = Navigator.of(ctx);
-                  await aiService.saveApiKey(keyController.text);
-                  if (mounted) {
-                    navigator.pop();
-                    messenger.showSnackBar(
-                      const SnackBar(content: Text('API Key berhasil disimpan!')),
-                    );
-                  }
-                }
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => const _ApiKeyDialog(),
     );
   }
 
   void _showFallbackDialog(String error) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Layanan AI Sibuk / Error'),
@@ -108,13 +61,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final chatState = ref.watch(chatProvider);
-
     ref.listen<ChatState>(chatProvider, (previous, next) {
-      if (next.errorMessage != null && next.errorMessage != previous?.errorMessage) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
         _showFallbackDialog(next.errorMessage!);
       }
-      _scrollToBottom();
+      if (next.messages.length > (previous?.messages.length ?? 0)) {
+        _scrollToBottom();
+      }
     });
 
     return Scaffold(
@@ -144,67 +98,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 'Konteks Aktif: "${widget.initialNoteContext}"',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
             ),
           Expanded(
-            child: chatState.messages.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Tanyakan sesuatu tentang catatanmu atau minta ide ringkasan ke AI.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(16),
-                    itemCount: chatState.messages.length,
-                    itemBuilder: (context, index) {
-                      final msg = chatState.messages[index];
-                      return Align(
-                        alignment: msg.isUser
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.all(12),
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.of(context).size.width * 0.75,
-                          ),
-                          decoration: BoxDecoration(
-                            color: msg.isUser
-                                ? Theme.of(context).primaryColor
-                                : Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            msg.text,
-                            style: TextStyle(
-                              color: msg.isUser ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+            child: _ChatMessagesList(scrollController: _scrollController),
           ),
-          if (chatState.isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  SizedBox(width: 8),
-                  Text('AI sedang berpikir...', style: TextStyle(fontSize: 12)),
-                ],
-              ),
-            ),
+          const _ChatLoadingIndicator(),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(8.0),
@@ -216,7 +119,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       decoration: const InputDecoration(
                         hintText: 'Ketik pesan atau minta bantuan AI...',
                         border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                       ),
                       onSubmitted: (_) => _send(),
                     ),
@@ -243,5 +149,151 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           query,
           noteContext: widget.initialNoteContext,
         );
+  }
+}
+
+class _ChatMessagesList extends ConsumerWidget {
+  const _ChatMessagesList({required this.scrollController});
+
+  final ScrollController scrollController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final messages = ref.watch(chatProvider.select((state) => state.messages));
+
+    if (messages.isEmpty) {
+      return const Center(
+        child: Text(
+          'Tanyakan sesuatu tentang catatanmu atau minta ide ringkasan ke AI.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
+    final maxBubbleWidth = MediaQuery.sizeOf(context).width * 0.75;
+    final primaryColor = Theme.of(context).primaryColor;
+
+    return ListView.builder(
+      controller: scrollController,
+      padding: const EdgeInsets.all(16),
+      itemCount: messages.length,
+      itemBuilder: (context, index) {
+        final msg = messages[index];
+        return RepaintBoundary(
+          key: ValueKey('${msg.timestamp.microsecondsSinceEpoch}_$index'),
+          child: Align(
+            alignment:
+                msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.all(12),
+              constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+              decoration: BoxDecoration(
+                color: msg.isUser ? primaryColor : Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                msg.text,
+                style: TextStyle(
+                  color: msg.isUser ? Colors.white : Colors.black87,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ChatLoadingIndicator extends ConsumerWidget {
+  const _ChatLoadingIndicator();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(chatProvider.select((state) => state.isLoading));
+    if (!isLoading) return const SizedBox.shrink();
+
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          SizedBox(width: 8),
+          Text('AI sedang berpikir...', style: TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ApiKeyDialog extends ConsumerStatefulWidget {
+  const _ApiKeyDialog();
+
+  @override
+  ConsumerState<_ApiKeyDialog> createState() => _ApiKeyDialogState();
+}
+
+class _ApiKeyDialogState extends ConsumerState<_ApiKeyDialog> {
+  final _keyController = TextEditingController();
+
+  @override
+  void dispose() {
+    _keyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveKey() async {
+    if (_keyController.text.isEmpty) return;
+
+    final aiService = ref.read(aiServiceProvider);
+    await aiService.saveApiKey(_keyController.text);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('API Key berhasil disimpan!')),
+    );
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Pengaturan Gemini API Key'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Kunci disimpan terenkripsi di perangkat (Secure Storage) dan tidak pernah di-hardcode.',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _keyController,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Google AI Studio API Key',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: _saveKey,
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
   }
 }
