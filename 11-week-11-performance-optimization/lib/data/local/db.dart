@@ -1,7 +1,13 @@
-import 'package:path/path.dart' as p;
+﻿import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-Future<Database> openNotesDb() async {
+Future<Database>? _cachedNotesDb;
+
+Future<Database> openNotesDb() {
+  return _cachedNotesDb ??= _initNotesDb();
+}
+
+Future<Database> _initNotesDb() async {
   final dir = await getDatabasesPath();
   return openDatabase(
     p.join(dir, 'offline_notes.db'),
