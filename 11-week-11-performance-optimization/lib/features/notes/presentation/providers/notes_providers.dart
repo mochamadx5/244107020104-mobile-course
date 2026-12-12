@@ -32,11 +32,9 @@ final notesProvider = FutureProvider<List<Note>>((ref) async {
   return result.notes;
 });
 
-final dirtyCountProvider = Provider<AsyncValue<int>>((ref) {
-  final notesAsync = ref.watch(notesProvider);
-  return notesAsync.whenData(
-    (notes) => notes.where((note) => note.dirty).length,
-  );
+final dirtyCountProvider = FutureProvider<int>((ref) async {
+  final notes = await ref.watch(notesProvider.future);
+  return notes.where((note) => note.dirty).length;
 });
 
 class SearchQueryNotifier extends Notifier<String> {
