@@ -15,6 +15,11 @@ Aplikasi catatan luring (*offline-first*) berbasis **Flutter**, **Riverpod**, **
 
 Detail lengkap analisis dan langkah reproduksi tersedia di [`docs/performance-findings.md`](docs/performance-findings.md).
 
+### Bukti Profiling (Before vs After)
+| Before (`screenshots/before-profile.png`) | After (`screenshots/after-profile.png`) |
+| :---: | :---: |
+| ![Before](screenshots/before-profile.png) | ![After](screenshots/after-profile.png) |
+
 ## Verifikasi Lokal
 ```bash
 flutter pub get

@@ -40,5 +40,13 @@
 ---
 
 ## 5. Bukti Visual Profiling
-* **Baseline (`screenshots/before-profile.png`):** Terdeteksi raster jank 28.8 ms pada Frame `#234`.
-* **After Optimization (`screenshots/after-profile.png`):** Waktu raster puncak turun menjadi 14.7 ms pada Frame `#644` dengan rata-rata 90 FPS stabil.
+
+### Before Optimization (`screenshots/before-profile.png`)
+Terdeteksi raster jank **28.8 ms** pada Frame `#234`:
+
+![Before Optimization](../screenshots/before-profile.png)
+
+### After Optimization (`screenshots/after-profile.png`)
+Waktu raster puncak turun menjadi **14.7 ms** pada Frame `#644` dengan rata-rata **90 FPS** stabil:
+
+![After Optimization](../screenshots/after-profile.png)
