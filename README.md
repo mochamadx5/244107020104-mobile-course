@@ -23,4 +23,5 @@ Repositori ini digunakan sebagai portofolio dokumentasi progres perkuliahan Pemr
 - [x] **Week 10:** [AI Feature Integration](10-week-10-ai-feature-integration/)
 - [x] **Week 11:** [Performance & Memory Optimization](11-week-11-performance-optimization/)
 - [x] **Week 12:** [Testing & Quality Assurance](12-week-12-testing-quality-assurance/)
+- [x] **Week 13:** [CI/CD & Automation](13-week-13-cicd-automation/)
 
