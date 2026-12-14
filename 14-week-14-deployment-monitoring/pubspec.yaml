@@ -1,4 +1,4 @@
-﻿name: week5_offline_notes
+name: week5_offline_notes
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -41,6 +41,9 @@ dependencies:
   dio: ^5.11.1
   http: ^1.6.0
   flutter_secure_storage: ^11.2.0
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
+  firebase_analytics: ^13.1.0
 
 dev_dependencies:
   integration_test:

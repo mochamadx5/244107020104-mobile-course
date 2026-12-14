@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "204350120214",
+    "project_id": "offline-notes-beta-reza",
+    "storage_bucket": "offline-notes-beta-reza.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:204350120214:android:9f919e6d89df6ba8b7f037",
+        "android_client_info": {
+          "package_name": "com.example.week5_offline_notes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrFI4mgGUFoqdsGQvMMwBJ9eoA4w8Pzvc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
