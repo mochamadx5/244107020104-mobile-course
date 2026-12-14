@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+﻿// ignore_for_file: deprecated_member_use
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -114,17 +114,13 @@ class SettingsPage extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
             title: const Text('Uji Error Non-Fatal Crashlytics'),
-            subtitle: const Text(
-              'Mengirim pengecualian terkendali tanpa menutup aplikasi',
-            ),
+            subtitle: const Text('Mengirim pengecualian terkendali tanpa menutup aplikasi'),
             onTap: () => _sendNonFatalError(context),
           ),
           ListTile(
             leading: const Icon(Icons.warning_amber_rounded),
             title: const Text('Uji Fatal Crash (Perangkat Uji)'),
-            subtitle: const Text(
-              'Memaksa crash untuk verifikasi stack trace rilis',
-            ),
+            subtitle: const Text('Memaksa crash untuk verifikasi stack trace rilis'),
             onTap: _triggerTestCrash,
           ),
         ],
