@@ -36,6 +36,7 @@ class NotesPage extends ConsumerWidget {
           ),
           const Center(child: _DirtyBadge()),
           IconButton(
+            key: const Key('sync_notes_button'),
             icon: const Icon(Icons.sync),
             tooltip: 'Sync Notes',
             onPressed: () async {
@@ -63,6 +64,7 @@ class NotesPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        key: const Key('add_note_fab'),
         child: const Icon(Icons.add),
         onPressed: () => _showAddDialog(context),
       ),
@@ -236,8 +238,6 @@ class _AddNoteDialogState extends ConsumerState<_AddNoteDialog> {
   }
 
   Future<void> _saveNote() async {
-    if (_titleController.text.isEmpty) return;
-
     final result = await ref.read(addNoteProvider).call(
           title: _titleController.text,
           body: _bodyController.text,
@@ -262,10 +262,12 @@ class _AddNoteDialogState extends ConsumerState<_AddNoteDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
+            key: const Key('note_title_field'),
             controller: _titleController,
             decoration: const InputDecoration(labelText: 'Judul'),
           ),
           TextField(
+            key: const Key('note_body_field'),
             controller: _bodyController,
             decoration: const InputDecoration(labelText: 'Isi'),
           ),
@@ -277,6 +279,7 @@ class _AddNoteDialogState extends ConsumerState<_AddNoteDialog> {
           child: const Text('Batal'),
         ),
         FilledButton(
+          key: const Key('save_note_button'),
           onPressed: _saveNote,
           child: const Text('Simpan'),
         ),

@@ -1,6 +1,6 @@
-﻿import 'package:offline_notes_ai/core/failures.dart';
-import 'package:offline_notes_ai/features/notes/domain/entities/note.dart';
-import 'package:offline_notes_ai/features/notes/domain/repositories/note_repository.dart';
+﻿import 'package:week5_offline_notes/core/failures.dart';
+import 'package:week5_offline_notes/features/notes/domain/entities/note.dart';
+import 'package:week5_offline_notes/features/notes/domain/repositories/note_repository.dart';
 
 class FakeNoteRepository implements NoteRepository {
   FakeNoteRepository({

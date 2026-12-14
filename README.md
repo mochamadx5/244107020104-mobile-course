@@ -1,4 +1,4 @@
-# 244107020104 - Pemrograman Aplikasi Mobile
+﻿# 244107020104 - Pemrograman Aplikasi Mobile
 
 Repositori ini digunakan sebagai portofolio dokumentasi progres perkuliahan Pemrograman Aplikasi Mobile selama satu semester (16 minggu).
 
@@ -22,3 +22,5 @@ Repositori ini digunakan sebagai portofolio dokumentasi progres perkuliahan Pemr
 - [x] **Week 09:** [AI-Assisted Development](09-week-9-ai-assisted-development/)
 - [x] **Week 10:** [AI Feature Integration](10-week-10-ai-feature-integration/)
 - [x] **Week 11:** [Performance & Memory Optimization](11-week-11-performance-optimization/)
+- [x] **Week 12:** [Testing & Quality Assurance](12-week-12-testing-quality-assurance/)
+
