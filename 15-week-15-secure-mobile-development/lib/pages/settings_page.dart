@@ -2,9 +2,10 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart';
+
 import '../data/prefs.dart';
 
 final prefsRepositoryProvider = Provider((ref) => PrefsRepository());
@@ -95,34 +96,38 @@ class SettingsPage extends ConsumerWidget {
             title: const Text('Terakhir Dibuka'),
             subtitle: Text(lastOpenedAsync.value ?? 'Belum ada data'),
           ),
-          const Divider(),
-          const ListTile(
-            title: Text(
-              'Beta Monitoring & Telemetry (v1.2.0+3)',
-              style: TextStyle(fontWeight: FontWeight.bold),
+          if (kDebugMode) ...[
+            const Divider(),
+            const ListTile(
+              title: Text(
+                'Beta Monitoring & Telemetry (v1.2.0+3)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                'Gunakan kontrol berikut pada perangkat uji untuk memverifikasi Analytics & Crashlytics.',
+              ),
             ),
-            subtitle: Text(
-              'Gunakan kontrol berikut pada perangkat uji untuk memverifikasi Analytics & Crashlytics.',
+            ListTile(
+              leading: const Icon(Icons.analytics_outlined),
+              title: const Text('Kirim Event Analytics (beta_feedback_sent)'),
+              subtitle: const Text('Mencatat parameter non-sensitif tanpa PII'),
+              onTap: () => _sendBetaFeedbackEvent(context),
             ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.analytics_outlined),
-            title: const Text('Kirim Event Analytics (beta_feedback_sent)'),
-            subtitle: const Text('Mencatat parameter non-sensitif tanpa PII'),
-            onTap: () => _sendBetaFeedbackEvent(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('Uji Error Non-Fatal Crashlytics'),
-            subtitle: const Text('Mengirim pengecualian terkendali tanpa menutup aplikasi'),
-            onTap: () => _sendNonFatalError(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.warning_amber_rounded),
-            title: const Text('Uji Fatal Crash (Perangkat Uji)'),
-            subtitle: const Text('Memaksa crash untuk verifikasi stack trace rilis'),
-            onTap: _triggerTestCrash,
-          ),
+            ListTile(
+              leading: const Icon(Icons.bug_report_outlined),
+              title: const Text('Uji Error Non-Fatal Crashlytics'),
+              subtitle: const Text(
+                'Mengirim pengecualian terkendali tanpa menutup aplikasi',
+              ),
+              onTap: () => _sendNonFatalError(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.warning_amber_rounded),
+              title: const Text('Uji Fatal Crash (Perangkat Uji)'),
+              subtitle: const Text('Memaksa crash untuk verifikasi stack trace rilis'),
+              onTap: _triggerTestCrash,
+            ),
+          ],
         ],
       ),
     );
