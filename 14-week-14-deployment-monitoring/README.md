@@ -1,68 +1,57 @@
-﻿# Offline Notes + AI (Week 13 — CI/CD dan Otomatisasi)
+# Week 14 — Deployment, App Distribution & Monitoring
 
-Dokumentasi konfigurasi *pipeline* Continuous Integration dan Continuous Delivery (CI/CD) menggunakan **GitHub Actions** (`.github/workflows/flutter-ci.yml`) untuk memeriksa kualitas kode, menjalankan pengujian otomatis, serta menghasilkan artefak rilis Android (`APK` dan `AAB`).
-
----
-
-## 1. Pemeriksaan & Tahapan Pipeline yang Dijalankan
-
-Workflow berjalan otomatis pada event `push` dan `pull_request` ke branch `main` (serta pemicu manual `workflow_dispatch`) dengan izin minimum `contents: read` dan pembatalan run lama melalui `concurrency`:
-
-| Tahap | Perintah / Action | Fungsi |
-| :--- | :--- | :--- |
-| **Checkout & SDK** | `actions/checkout@v4`, `subosito/flutter-action@v2` (`stable`) | Mengambil *source code* dan menyiapkan lingkungan Flutter stabil di runner `ubuntu-latest` |
-| **Dependensi** | `flutter pub get` | Mengunduh paket sesuai `pubspec.lock` |
-| **Cek Format** | `dart format --output=none --set-exit-if-changed .` | Menggagalkan pipeline jika ada file Dart yang belum diformat standar |
-| **Analisis Statis** | `flutter analyze --fatal-infos` | Memastikan nol error, nol warning, dan nol info lint |
-| **Pengujian Otomatis** | `flutter test --coverage` | Menjalankan seluruh 26 unit test & widget test serta menghasilkan `lcov.info` |
-| **Build Android** | `flutter build apk --release` & `flutter build appbundle --release` | Mengompilasi paket uji internal (`app-release.apk`) dan distribusi Play Store (`app-release.aab`) |
-| **Unggah Artefak** | `actions/upload-artifact@v4` (`android-builds`) | Menyimpan hasil APK dan AAB selama 7 hari agar dapat diunduh dan ditinjau dari tab Actions |
+- **Nama:** Mochamad Reza Firdaus
+- **NIM:** 244107020104
+- **Kelas:** TI-2F
+- **Mata Kuliah:** Pemrograman Mobile
+- **Direktori Proyek:** `14-week-14-deployment-monitoring`
+- **Package / Application ID:** `com.example.week5_offline_notes`
+- **Versi Rilis:** `1.2.0+4` (Commit `7142f73`)
 
 ---
 
-## 2. Versioning & Rencana Versi Berikutnya
+## 1. Ringkasan Implementasi
 
-* **Versi Saat Ini (`pubspec.yaml`):** `1.1.0+2` (tag rilis: `v1.1.0` pada commit yang lolos seluruh pemeriksaan pipeline).
-  * `1` (*Major*): Rilis utama generasi pertama aplikasi Offline Notes + AI.
-  * `1` (*Minor*): Penambahan cakupan pengujian otomatis (Week 12) dan otomatisasi pipeline CI/CD (Week 13) yang kompatibel ke belakang.
-  * `0` (*Patch*): Belum ada *hotfix* terpisah setelah rilis minor ini.
-  * `+2` (*Build Number*): Dinaikkan secara berurutan untuk setiap kandidat paket Android yang diunggah.
-* **Rencana Versi Berikutnya:**
-  * **`1.1.1+3` (Patch):** Digunakan jika terdapat perbaikan bug minor (misalnya perbaikan UI atau penanganan error sinkronisasi) tanpa perubahan skema data.
-  * **`1.2.0+4` (Minor):** Digunakan saat menambahkan fitur baru yang kompatibel, seperti konfigurasi *release signing* produksi atau integrasi backend sinkronisasi jarak jauh.
+Pada praktikum Week 14 ini dilakukan proses *build* aplikasi rilis (`.aab` dan `.apk`), distribusi rilis beta ke perangkat fisik, serta pemantauan stabilitas dan telemetri pengguna secara *realtime* menggunakan ekosistem Firebase:
 
----
-
-## 3. Risiko Keamanan yang Masih Perlu Ditangani
-
-1. **Signing Rilis Masih Menggunakan Debug Key Bawaan:**
-   * Pipeline saat ini membangun `app-release.apk` dan `app-release.aab` tanpa *keystore* produksi khusus. Sebelum distribusi publik atau unggah ke Google Play Console, file `.jks`/`.keystore`, password keystore, dan alias kunci wajib disimpan di **GitHub Actions Secrets** dan diinjeksikan hanya pada workflow rilis yang dibatasi (bukan pada event `pull_request`).
-2. **Isolasi Secrets pada Pull Request dari Fork:**
-   * GitHub secara bawaan tidak meneruskan repository secrets ke `pull_request` yang berasal dari *fork* eksternal; alur kontribusi tetap harus mempertahankan prinsip *least privilege* (`contents: read`) dan tidak pernah mencetak nilai rahasia ke log build.
-3. **Konfigurasi Lingkungan & `--dart-define`:**
-   * Parameter yang disuntikkan melalui `--dart-define` (seperti URL endpoint API) terkompilasi ke dalam biner aplikasi dan dapat diekstrak dari APK/AAB, sehingga kunci API privat atau token sensitif tidak boleh ditanamkan di sisi klien maupun di-commit ke repositori.
-4. **Validasi Izin Aplikasi & Pengujian Perangkat Nyata:**
-   * Lolosnya kompilasi APK/AAB di CI belum memvalidasi izin `AndroidManifest.xml`, perilaku migrasi database SQLite antarversi, maupun kompatibilitas UI pada perangkat fisik.
+1. **Automated Release Build (GitHub Actions):**
+   - Workflow `.github/workflows/week14-release.yml` mengompilasi artefak `week14-app-release-aab` dan `week14-app-release-apk` versi `1.2.0+4`.
+2. **Firebase App Distribution:**
+   - Distribusi rilis `1.2.0 (4)` pada proyek Firebase **`offline-notes-beta-reza`** dan instalasi langsung ke perangkat penguji (*tester*).
+3. **Firebase Crashlytics:**
+   - Pencatatan *non-fatal error* (`SettingsPage._sendNonFatalError`) serta pengujian *fatal crash* (`FirebaseCrashlyticsTestCrash`) pada build `1.2.0`.
+4. **Google Analytics for Firebase:**
+   - Integrasi aliran data Android (Stream ID: `16545352431`) dan pengiriman *custom event* **`beta_feedback_sent`** dari menu Pengaturan aplikasi.
 
 ---
 
-## 4. Bukti Verifikasi Lokal & Eksekusi Pipeline
+## 2. Bukti Pengujian & Monitoring
 
-* **Verifikasi Lokal Sebelum Push:**
-  * `dart format --output=none --set-exit-if-changed .` → `Formatted 36 files (0 changed)`
-  * `flutter analyze --fatal-infos` → `No issues found!`
-  * `flutter test --coverage` → `+26: All tests passed!`
-* **Eksekusi GitHub Actions:**
-  * Workflow `.github/workflows/flutter-ci.yml` dijalankan pada push ke branch `main` dan menghasilkan artefak `android-builds` (commit `bf0dc5b`, status: **Success**) (`app-release.apk` dan `app-release.aab`) pada tab **Actions** repositori `244107020104-mobile-course`.
+### A. Build Release GitHub Actions (`1.2.0+4`)
+Workflow `Build Week 14 Release (AAB & APK)` berhasil dijalankan dan menghasilkan dua artefak rilis siap distribusi.
+
+![GitHub Actions Release Build](img/01-github-actions-release.png)
+
+### B. Firebase App Distribution
+Rilis versi `1.2.0 (4)` berhasil diunggah, diterima, dan diunduh oleh *tester* (`houguy6@gmail.com`).
+
+![Firebase App Distribution](img/02-firebase-app-distribution.png)
+
+### C. Firebase Crashlytics
+Laporan *crash* (`p2.run` / `FirebaseCrashlyticsTestCrash`) dan pengecualian *non-fatal* berhasil terekam pada dashboard Crashlytics.
+
+![Firebase Crashlytics](img/03-firebase-crashlytics.png)
+
+### D. Google Analytics Realtime (`beta_feedback_sent`)
+Event kustom **`beta_feedback_sent`** beserta event bawaan (`first_open`, `screen_view`, `user_engagement`, `app_exception`) terverifikasi masuk pada **Ringkasan realtime** properti `offline-notes-beta-reza`.
+
+![Google Analytics Realtime](img/04-google-analytics-realtime.png)
 
 ---
 
-## 5. Refleksi
+## 3. Cara Menjalankan & Memverifikasi
 
-1. **Masalah apa yang ditemukan otomatis sebelum perubahan di-merge?**
-   * Ketidaksesuaian format kode Dart (`dart format`), peringatan linter maupun potensi bug tipe data (`flutter analyze --fatal-infos`), regresi logika *use case* dan interaksi UI (`flutter test`), serta kegagalan kompilasi Gradle Android (`flutter build apk` / `appbundle`) langsung terdeteksi otomatis sehingga mencegah kode bermasalah masuk ke branch utama.
-2. **Informasi apa yang Anda butuhkan untuk menyelidiki build yang gagal?**
-   * Nama step yang gagal pada log job `test-and-build` di tab Actions, pesan error lengkap beserta *stack trace* dari Dart/Flutter/Gradle, ID *commit* (`GITHUB_SHA`) beserta `git diff` perubahan yang memicu run, serta versi Flutter SDK/dependensi yang terpasang pada runner.
-3. **Bagian mana yang masih perlu persetujuan atau pemeriksaan manual sebelum rilis?**
-   * Peninjauan *Pull Request* (*code review*), pengelolaan serta persetujuan penggunaan *keystore* penandatanganan rilis (*release signing*), pengujian langsung pada perangkat fisik (termasuk skenario upgrade versi dan izin sistem), pengecekan *changelog* serta nomor versi, dan persetujuan akhir publikasi ke Google Play Console.
-
+```bash
+flutter pub get
+flutter build apk --release
+flutter build appbundle --release
