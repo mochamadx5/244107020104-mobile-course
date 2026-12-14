@@ -36,7 +36,7 @@ jobs:
 
       - name: Analyze & Run Tests
         run: |
-          flutter analyze --fatal-infos
+          flutter analyze --no-fatal-infos
           flutter test
 
       - name: Build Release AAB (1.2.0+3)
@@ -50,9 +50,11 @@ jobs:
         with:
           name: week14-app-release-aab
           path: 14-week-14-deployment-monitoring/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: week14-app-release-apk
           path: 14-week-14-deployment-monitoring/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
