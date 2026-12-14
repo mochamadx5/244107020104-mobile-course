@@ -15,7 +15,7 @@ class SecureApiKeyStore implements ApiKeyStore {
   SecureApiKeyStore([FlutterSecureStorage? storage])
       : _storage = storage ??
             const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
+              aOptions: AndroidOptions(),
             );
 
   final FlutterSecureStorage _storage;
