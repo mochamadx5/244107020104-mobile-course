@@ -53,7 +53,7 @@ Workflow berjalan otomatis pada event `push` dan `pull_request` ke branch `main`
   * `flutter analyze --fatal-infos` → `No issues found!`
   * `flutter test --coverage` → `+26: All tests passed!`
 * **Eksekusi GitHub Actions:**
-  * Workflow `.github/workflows/flutter-ci.yml` dijalankan pada push ke branch `main` dan menghasilkan artefak `android-builds` (`app-release.apk` dan `app-release.aab`) pada tab **Actions** repositori `244107020104-mobile-course`.
+  * Workflow `.github/workflows/flutter-ci.yml` dijalankan pada push ke branch `main` dan menghasilkan artefak `android-builds` (commit `bf0dc5b`, status: **Success**) (`app-release.apk` dan `app-release.aab`) pada tab **Actions** repositori `244107020104-mobile-course`.
 
 ---
 
@@ -65,3 +65,4 @@ Workflow berjalan otomatis pada event `push` dan `pull_request` ke branch `main`
    * Nama step yang gagal pada log job `test-and-build` di tab Actions, pesan error lengkap beserta *stack trace* dari Dart/Flutter/Gradle, ID *commit* (`GITHUB_SHA`) beserta `git diff` perubahan yang memicu run, serta versi Flutter SDK/dependensi yang terpasang pada runner.
 3. **Bagian mana yang masih perlu persetujuan atau pemeriksaan manual sebelum rilis?**
    * Peninjauan *Pull Request* (*code review*), pengelolaan serta persetujuan penggunaan *keystore* penandatanganan rilis (*release signing*), pengujian langsung pada perangkat fisik (termasuk skenario upgrade versi dan izin sistem), pengecekan *changelog* serta nomor versi, dan persetujuan akhir publikasi ke Google Play Console.
+
